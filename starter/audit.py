@@ -5,6 +5,7 @@ import numpy as np
 from lib.io import SLICE_NAMES
 
 
+# Độ thổi phồng điểm kiểm định (B1)
 def optimism_gap(honest_recall: float, leaky_recall: float) -> float:
     """Độ thổi phồng điểm kiểm định khi chia tập sai theo khung thay vì theo cảnh.
 
@@ -14,6 +15,7 @@ def optimism_gap(honest_recall: float, leaky_recall: float) -> float:
     return float(leaky_recall) - float(honest_recall)
 
 
+# Hàm phụ: precision, recall, f1 cho một nhóm
 def _binary_prf(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
     tp = int(np.sum((y_true == 1) & (y_pred == 1)))
     fp = int(np.sum((y_true == 0) & (y_pred == 1)))
@@ -24,6 +26,7 @@ def _binary_prf(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
     return {"precision": float(prec), "recall": float(rec), "f1": float(f1), "count": int(len(y_true))}
 
 
+# Kiểm toán theo lát cắt
 def slice_metrics(
     y_true: np.ndarray,
     y_score: np.ndarray,
@@ -62,6 +65,7 @@ def slice_metrics(
     return {"overall": overall, "per_slice": per_slice, "macro_recall": macro_recall}
 
 
+# Kiểm tra rò rỉ cảnh
 def check_scene_leakage(train_scenes: np.ndarray, val_scenes: np.ndarray) -> dict:
     """Kiểm tra rò rỉ cảnh video (scene_id xuất hiện ở cả tập huấn luyện và tập kiểm định).
 
@@ -93,6 +97,7 @@ def check_scene_leakage(train_scenes: np.ndarray, val_scenes: np.ndarray) -> dic
     return {"shared_scene_count": shared_scene_count, "leaked_val_frames": leaked_val_frames, "leaked_val_ratio": leaked_val_ratio, "has_leakage": has_leakage}
 
 
+# Chia tập kiểm định theo cảnh
 def group_scene_split(scene_ids: np.ndarray, val_ratio: float = 0.25, seed: int = 0) -> np.ndarray:
     """Chia tập kiểm định theo đơn vị cảnh (scene_id) sao cho không cảnh nào bị xẻ đôi.
 
